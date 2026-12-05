@@ -25,8 +25,9 @@ interface OffersContextType {
   addResponse: (offerId: string, response: any) => Promise<void>;
   acceptResponse: (offerId: string, responseId: string) => Promise<void>;
   deleteResponse: (responseId: string) => Promise<void>;
-  deleteOffer: (offerId: string) => Promise<void>; // <--- Новая функция
+  deleteOffer: (offerId: string) => Promise<void>;
   refreshOffers: () => Promise<void>;
+  isLoading: boolean; // <--- Новое поле
 }
 
 const OffersContext = createContext<OffersContextType | undefined>(undefined);
@@ -35,14 +36,18 @@ const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/
 
 export function OffersProvider({ children }: { children: ReactNode }) {
   const [offers, setOffers] = useState<Offer[]>([]);
+  const [isLoading, setIsLoading] = useState(true); // По умолчанию грузим
 
   const refreshOffers = useCallback(async () => {
+    setIsLoading(true);
     try {
       const res = await fetch(`${API_URL}/offers`);
       const data = await res.json();
       setOffers(data);
     } catch (error) {
       console.error('Ошибка при загрузке офферов:', error);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -100,7 +105,6 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Функция удаления заявки
   const deleteOffer = async (offerId: string) => {
     try {
       await fetch(`${API_URL}/offers/${offerId}`, {
@@ -113,7 +117,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <OffersContext.Provider value={{ offers, addOffer, addResponse, acceptResponse, deleteResponse, deleteOffer, refreshOffers }}>
+    <OffersContext.Provider value={{ offers, addOffer, addResponse, acceptResponse, deleteResponse, deleteOffer, refreshOffers, isLoading }}>
       {children}
     </OffersContext.Provider>
   );

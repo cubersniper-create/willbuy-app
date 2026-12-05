@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { products } from './data/products';
+import { useOffers } from './store/OffersContext';
 
 function App() {
   const [userName, setUserName] = useState('Гость');
   const navigate = useNavigate();
+  const { isLoading } = useOffers(); // <--- Берем статус загрузки
 
   useEffect(() => {
     if (window.Telegram?.WebApp?.initDataUnsafe?.user) {
@@ -12,6 +14,21 @@ function App() {
     }
     window.Telegram?.WebApp?.ready();
   }, []);
+
+  // ЭКРАН ЗАГРУЗКИ
+  if (isLoading) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', backgroundColor: '#f2f2f7', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+        <div style={{ width: '40px', height: '40px', border: '4px solid #e5e5ea', borderTopColor: '#007aff', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+        <p style={{ marginTop: '16px', color: '#8e8e93', fontSize: '15px' }}>Загружаем сервер...</p>
+        <style>{`
+          @keyframes spin {
+            to { transform: rotate(360deg); }
+          }
+        `}</style>
+      </div>
+    );
+  }
 
   return (
     <div style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', backgroundColor: '#f2f2f7', minHeight: '100vh', paddingBottom: '90px' }}>
@@ -42,7 +59,7 @@ function App() {
           >
             <div style={{ width: '100%', paddingTop: '100%', position: 'relative', backgroundColor: '#fff', borderBottom: '1px solid #f2f2f7' }}>
               <img 
-                src={product.images[0]} // <--- Берем первую картинку из массива
+                src={product.images[0]} 
                 alt={product.title} 
                 style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }} 
               />
