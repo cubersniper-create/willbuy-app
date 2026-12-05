@@ -31,7 +31,7 @@ interface OffersContextType {
 
 const OffersContext = createContext<OffersContextType | undefined>(undefined);
 
-const API_URL = '/api';
+const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
 
 export function OffersProvider({ children }: { children: ReactNode }) {
   const [offers, setOffers] = useState<Offer[]>([]);
